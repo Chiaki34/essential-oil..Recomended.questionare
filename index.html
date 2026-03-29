@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>精油おすすめ診断 / Essential Oil Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#faf6f0; --warm:#f0e8d8;
+  --sage:#7a9e7e; --sage-dark:#4e7052; --sage-light:#a8c5ab;
+  --earth:#8b6f47; --earth-dark:#5c4033; --earth-light:#c4a882;
+  --text:#3a2e22; --text-light:#7a6a58;
+  --white:#ffffff; --shadow:rgba(90,70,40,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Serif JP','Georgia',serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(ellipse at 10% 20%,rgba(122,158,126,0.08) 0%,transparent 50%),radial-gradient(ellipse at 90% 80%,rgba(139,111,71,0.07) 0%,transparent 50%);pointer-events:none;z-index:0;}
+.container{max-width:740px;margin:0 auto;padding:36px 20px 60px;position:relative;z-index:1;}
+
+.lang-btn{position:fixed;top:16px;right:16px;background:var(--sage-dark);color:white;border:none;padding:8px 18px;border-radius:20px;font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:0.08em;cursor:pointer;z-index:100;box-shadow:0 2px 12px rgba(78,112,82,0.3);transition:all 0.3s ease;}
+.lang-btn:hover{background:var(--sage);transform:translateY(-1px);}
+
+header{text-align:center;margin-bottom:32px;animation:fadeDown 0.8s ease;}
+.header-leaf{font-size:34px;display:block;margin-bottom:10px;animation:sway 4s ease-in-out infinite;}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,5vw,30px);font-weight:300;color:var(--earth-dark);letter-spacing:0.07em;line-height:1.4;margin-bottom:6px;}
+.subtitle{font-size:13px;color:var(--text-light);letter-spacing:0.04em;line-height:1.8;}
+.divider{width:60px;height:1px;background:linear-gradient(to right,transparent,var(--earth-light),transparent);margin:14px auto;}
+
+/* 7-column persona grid */
+.persona-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px;animation:fadeUp 0.6s ease 0.2s both;}
+@media(max-width:560px){.persona-grid{grid-template-columns:repeat(2,1fr);}}
+
+.persona-card{background:white;border-radius:14px;padding:20px 12px;text-align:center;cursor:pointer;border:2px solid transparent;box-shadow:0 3px 16px var(--shadow);transition:all 0.28s ease;position:relative;overflow:hidden;}
+.persona-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.3s;}
+.persona-card:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(90,70,40,0.18);}
+.persona-card:hover::before{opacity:1;}
+
+.persona-card[data-p="student"]{--pc:#5a8fc4;--pl:rgba(90,143,196,0.07);}
+.persona-card[data-p="male"]   {--pc:#4e7052;--pl:rgba(78,112,82,0.07);}
+.persona-card[data-p="female"] {--pc:#c47a8a;--pl:rgba(196,122,138,0.07);}
+.persona-card[data-p="mama"]   {--pc:#c49a4e;--pl:rgba(196,154,78,0.07);}
+.persona-card[data-p="kids"]   {--pc:#e07850;--pl:rgba(224,120,80,0.07);}
+.persona-card[data-p="senior"] {--pc:#7a6aaa;--pl:rgba(122,106,170,0.07);}
+.persona-card[data-p="other"]  {--pc:#7a9e7e;--pl:rgba(122,158,126,0.07);}
+.persona-card::before{background:var(--pl);}
+.persona-card:hover{border-color:var(--pc);}
+
+.persona-emoji{font-size:32px;display:block;margin-bottom:10px;}
+.persona-label{font-size:13px;font-weight:400;color:var(--text);line-height:1.5;letter-spacing:0.03em;}
+.persona-sub{font-size:10px;color:var(--text-light);margin-top:5px;line-height:1.6;}
+
+/* progress */
+.progress-wrap{margin-bottom:20px;}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text-light);letter-spacing:0.08em;margin-bottom:8px;}
+.progress-bar{height:3px;background:var(--warm);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(to right,var(--sage-light),var(--sage-dark));border-radius:2px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);}
+.dots{display:flex;justify-content:center;gap:5px;margin-bottom:18px;flex-wrap:wrap;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--warm);transition:all 0.3s ease;border:1px solid var(--earth-light);}
+.dot.active{background:var(--sage-dark);transform:scale(1.3);border-color:var(--sage-dark);}
+.dot.done{background:var(--sage-light);border-color:var(--sage-light);}
+
+/* question */
+.question-card{background:white;border-radius:16px;padding:32px 28px;box-shadow:0 4px 28px var(--shadow),0 1px 4px rgba(90,70,40,0.06);margin-bottom:20px;animation:fadeUp 0.45s ease;border:1px solid rgba(196,168,130,0.15);}
+.q-number{font-family:'Cormorant Garamond',serif;font-size:12px;color:var(--sage-dark);letter-spacing:0.12em;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.q-number::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(122,158,126,0.3),transparent);}
+.q-text{font-size:16px;line-height:1.8;color:var(--text);font-weight:300;margin-bottom:26px;}
+.btn-group{display:flex;gap:12px;}
+.btn-yes,.btn-no{flex:1;padding:13px;border:none;border-radius:10px;font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:0.06em;cursor:pointer;transition:all 0.25s ease;}
+.btn-yes{background:var(--sage-dark);color:white;box-shadow:0 3px 12px rgba(78,112,82,0.25);}
+.btn-yes:hover{background:var(--sage);transform:translateY(-2px);box-shadow:0 6px 20px rgba(78,112,82,0.3);}
+.btn-no{background:var(--warm);color:var(--text-light);border:1px solid rgba(196,168,130,0.3);}
+.btn-no:hover{background:var(--earth-light);color:white;transform:translateY(-2px);}
+
+/* result */
+.result-card{background:white;border-radius:20px;padding:40px 32px;box-shadow:0 8px 40px var(--shadow);text-align:center;animation:fadeUp 0.7s ease;border:1px solid rgba(196,168,130,0.2);display:none;}
+.result-persona-badge{display:inline-block;font-size:11px;letter-spacing:0.1em;padding:5px 16px;border-radius:20px;margin-bottom:18px;background:var(--warm);color:var(--earth);}
+.result-icon{font-size:48px;margin-bottom:14px;}
+.result-ws-title{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,4vw,26px);font-weight:400;color:var(--earth-dark);margin-bottom:14px;line-height:1.4;}
+.result-desc{font-size:14px;color:var(--text-light);line-height:1.9;margin-bottom:18px;}
+.oils-section{background:var(--cream);border-radius:12px;padding:18px 22px;margin:16px 0;text-align:left;}
+.oils-title{font-size:11px;letter-spacing:0.12em;color:var(--sage-dark);margin-bottom:10px;text-transform:uppercase;}
+.oil-tag{display:inline-block;background:white;border:1px solid rgba(122,158,126,0.35);color:var(--sage-dark);padding:5px 13px;border-radius:20px;font-size:12px;margin:3px 2px;letter-spacing:0.04em;}
+.blend-box{background:linear-gradient(135deg,rgba(122,158,126,0.08),rgba(139,111,71,0.06));border-left:3px solid var(--sage-dark);padding:13px 16px;border-radius:0 8px 8px 0;margin-top:12px;font-size:13px;color:var(--text);line-height:1.7;}
+.blend-label{font-size:10px;letter-spacing:0.1em;color:var(--earth);margin-bottom:4px;text-transform:uppercase;}
+.message-box{background:linear-gradient(135deg,rgba(196,168,130,0.12),rgba(122,158,126,0.08));border-radius:12px;padding:16px 20px;margin:16px 0;text-align:left;font-size:13px;line-height:1.9;color:var(--text);border:1px solid rgba(196,168,130,0.2);}
+.message-label{font-size:10px;letter-spacing:0.1em;color:var(--earth);margin-bottom:6px;}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+.restart-btn{background:transparent;border:1.5px solid var(--earth-light);color:var(--earth);padding:11px 28px;border-radius:30px;font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:0.08em;cursor:pointer;transition:all 0.25s ease;}
+.restart-btn:hover{background:var(--earth);color:white;transform:translateY(-1px);}
+.back-btn{background:transparent;border:1.5px solid var(--sage-light);color:var(--sage-dark);padding:11px 28px;border-radius:30px;font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:0.08em;cursor:pointer;transition:all 0.25s ease;}
+.back-btn:hover{background:var(--sage-dark);color:white;transform:translateY(-1px);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<button class="lang-btn" id="langBtn" onclick="toggleLang()">🌿 English</button>
+<div class="container">
+  <header>
+    <span class="header-leaf">🌿</span>
+    <h1 id="mainTitle">精油 おすすめ診断</h1>
+    <div class="divider"></div>
+    <p class="subtitle" id="mainSubtitle">まず、あなたにあてはまるものを選んでください。</p>
+  </header>
+
+  <div id="personaSelect">
+    <div class="persona-grid" id="personaGrid"></div>
+  </div>
+
+  <div id="quizArea" style="display:none">
+    <div class="dots" id="dots"></div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="progressText"></span><span id="progressPct"></span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div id="quiz"></div>
+  </div>
+
+  <div class="result-card" id="result">
+    <div class="result-persona-badge" id="resultBadge"></div>
+    <div class="result-icon" id="resultIcon"></div>
+    <div class="result-ws-title" id="resultTitle"></div>
+    <div class="result-desc" id="resultDesc"></div>
+    <div class="oils-section" id="oilsSection"></div>
+    <div class="message-box" id="messageBox"></div>
+    <div class="btn-row">
+      <button class="back-btn" onclick="backToPersona()" id="backBtn">属性を変える</button>
+      <button class="restart-btn" onclick="restart()" id="restartBtn">もう一度診断する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const lang={current:'ja'};
+let currentPersona=null,answers=[],currentQ=0;
+
+const PERSONAS=['student','male','female','mama','kids','senior','other'];
+
+const D={
+  ja:{
+    title:'精油 おすすめ診断',
+    subtitle:'まず、あなたにあてはまるものを選んでください。',
+    langBtn:'🌿 English',
+    yes:'はい', no:'いいえ',
+    restart:'もう一度診断する', backBtn:'属性を変える',
+    qLabel:'質問', of:'/',
+    recLabel:'おすすめ精油', blendLabel:'おすすめブレンド', msgLabel:'あなたへのメッセージ',
+    personas:{
+      student:{emoji:'🎓',label:'学生',sub:'勉強・部活・習い事\n人間関係に向き合うあなたへ',badge:'🎓 学生向け'},
+      male:   {emoji:'💼',label:'働く男性',sub:'仕事・取引先・社内の\nストレスを抱えるあなたへ',badge:'💼 働く男性向け'},
+      female: {emoji:'🌸',label:'アクティブ女性',sub:'毎日を自分らしく\n楽しみたいあなたへ',badge:'🌸 アクティブ女性向け'},
+      mama:   {emoji:'👩‍👧',label:'働くママ',sub:'仕事も育児も\n全力なあなたへ',badge:'👩‍👧 働くママ向け'},
+      kids:   {emoji:'🌈',label:'キッズ',sub:'元気いっぱいの\nお子さまへ（保護者の方もどうぞ）',badge:'🌈 キッズ向け'},
+      senior: {emoji:'🍵',label:'シニア',sub:'人生を豊かに\nゆったり楽しみたいあなたへ',badge:'🍵 シニア向け'},
+      other:  {emoji:'🌿',label:'その他',sub:'どれにも当てはまらない\nあなたへ',badge:'🌿 みんなの診断'},
+    },
+    questions:{
+      student:[
+        {q:'テストや受験のプレッシャーで心が重くなることがある',key:'stress'},
+        {q:'夜なかなか眠れない・朝起きるのがつらいと感じる',key:'sleep'},
+        {q:'部活や体育で体が疲れている・筋肉痛がある',key:'muscle'},
+        {q:'授業中や勉強中に集中力が続かない・頭がぼんやりする',key:'focus'},
+        {q:'先輩・同級生・クラスメイトとの関係でしんどいことがある',key:'relax'},
+        {q:'親や先生の期待がプレッシャーに感じることがある',key:'relax'},
+        {q:'やる気が出ない・何もしたくない気持ちになることがある',key:'refresh'},
+        {q:'頭痛や肩のこりが気になる',key:'muscle'},
+        {q:'気分がモヤモヤして、スッキリしたいと思うことがある',key:'refresh'},
+        {q:'自分の気持ちをうまく言葉にできないと感じることがある',key:'stress'},
+      ],
+      male:[
+        {q:'仕事のプレッシャーやノルマでストレスを感じることが多い',key:'stress'},
+        {q:'取引先や顧客との対応でエネルギーを消耗することがある',key:'stress'},
+        {q:'社内の人間関係（上司・部下・同僚）でしんどいことがある',key:'relax'},
+        {q:'残業や長時間労働で体が疲れていることが多い',key:'muscle'},
+        {q:'帰宅後もなかなか仕事モードが抜けない・眠れないことがある',key:'sleep'},
+        {q:'集中力や判断力が落ちていると感じることがある',key:'focus'},
+        {q:'肩こり・腰痛・頭痛など体の不調が気になる',key:'muscle'},
+        {q:'リフレッシュする時間が取れていないと感じる',key:'refresh'},
+        {q:'気分の浮き沈みが激しいと感じることがある',key:'relax'},
+        {q:'体が冷えやすい・疲れが抜けにくいと感じる',key:'warm'},
+      ],
+      female:[
+        {q:'肌の乾燥やくすみ・コンディションが気になることがある',key:'skin_dry'},
+        {q:'ストレスや気疲れで心が重くなることがある',key:'stress'},
+        {q:'睡眠の質を上げたい・もっとよく眠りたい',key:'sleep'},
+        {q:'生理前後のイライラ・不快感が気になる',key:'female'},
+        {q:'体が冷えやすい・むくみが気になることがある',key:'warm'},
+        {q:'香りで気分を上げたい・リフレッシュしたい',key:'refresh'},
+        {q:'運動後や疲れたときに体のケアをしたい',key:'muscle'},
+        {q:'敏感肌で肌荒れが気になることがある',key:'skin_sensitive'},
+        {q:'集中して取り組みたいことがある（仕事・趣味・目標）',key:'focus'},
+        {q:'自分時間を豊かにするためのセルフケアを充実させたい',key:'relax'},
+      ],
+      mama:[
+        {q:'仕事と育児の両立で心身ともに疲れを感じることがよくある',key:'stress'},
+        {q:'夜にゆっくり眠れない・睡眠の質が落ちていると感じる',key:'sleep'},
+        {q:'肩こり・腰痛など体の疲れが蓄積している',key:'muscle'},
+        {q:'子どもや家族への対応でイライラしてしまうことがある',key:'relax'},
+        {q:'職場での人間関係や役割の重さにストレスを感じることがある',key:'stress'},
+        {q:'自分の時間がなくてリフレッシュできていないと感じる',key:'refresh'},
+        {q:'肌荒れや乾燥など、スキンケアが後回しになりがちである',key:'skin_dry'},
+        {q:'体が冷えやすい・むくみが気になることがある',key:'warm'},
+        {q:'ホルモンバランスの乱れや生理不順が気になることがある',key:'female'},
+        {q:'集中したいのに気が散ってしまうことがある',key:'focus'},
+      ],
+      kids:[
+        {q:'なんとなくからだがだるい・つかれている気がする',key:'muscle'},
+        {q:'夜なかなかねむれない・朝おきるのがつらいことがある',key:'sleep'},
+        {q:'おなかがいたくなったり、きもちわるくなることがある',key:'stress'},
+        {q:'おともだちや先生とのことで、もやもやすることがある',key:'relax'},
+        {q:'あたまがぼんやりして、べんきょうに集中できないことがある',key:'focus'},
+        {q:'手足がつめたい・からだがひえていると感じることがある',key:'warm'},
+        {q:'はなみずや鼻づまりが気になることがある',key:'immune'},
+        {q:'きずやかゆみ・かふんしょうが気になることがある',key:'skin_sensitive'},
+        {q:'なんだかきもちがしずんで元気がでないことがある',key:'refresh'},
+        {q:'はらはらしたり、どきどきしたりすることがある',key:'stress'},
+      ],
+      senior:[
+        {q:'関節の痛みや体のこわばりが気になる',key:'muscle'},
+        {q:'夜中に目が覚める・眠りが浅いと感じる',key:'sleep'},
+        {q:'気分が落ち込む・なんとなく憂うつな日がある',key:'relax'},
+        {q:'物忘れや集中力の低下が気になることがある',key:'focus'},
+        {q:'体が冷えやすい・血行が悪いと感じる',key:'warm'},
+        {q:'むくみが気になることがある',key:'warm'},
+        {q:'肌の乾燥・かさつき・かゆみが気になる',key:'skin_dry'},
+        {q:'風邪をひきやすい・免疫力が落ちたと感じる',key:'immune'},
+        {q:'ストレスや心配事を抱えていることが多い',key:'stress'},
+        {q:'もっと生活を豊かに・楽しくしたいと思っている',key:'refresh'},
+      ],
+      other:[
+        {q:'最近、ストレスやプレッシャーを感じることが多い',key:'stress'},
+        {q:'睡眠の質を上げたい・よく眠れていないと感じる',key:'sleep'},
+        {q:'体の疲れや筋肉のこりが気になる',key:'muscle'},
+        {q:'集中力が続かない・頭がぼんやりすることがある',key:'focus'},
+        {q:'体が冷えやすい・むくみが気になる',key:'warm'},
+        {q:'気分が重い・リフレッシュしたいと思うことがある',key:'refresh'},
+        {q:'肌の乾燥や肌荒れが気になる',key:'skin_dry'},
+        {q:'鼻づまりや呼吸の不快感を感じることがある',key:'immune'},
+        {q:'感情の波が激しい・気持ちが不安定と感じることがある',key:'relax'},
+        {q:'女性特有の体の不調（生理・ホルモンなど）が気になる',key:'female'},
+      ],
+    },
+    results:{
+      stress:{
+        icon:'🌙',title:'ストレスオフ・リラックスブレンド',
+        desc:'心の緊張をほぐし、自律神経を整える鎮静系ブレンドです。深呼吸と一緒にお風呂やディフューザーでどうぞ。',
+        oils:['ラベンダー','ベルガモット','フランキンセンス','オレンジ'],
+        blend:'ラベンダー 3滴 ＋ ベルガモット 2滴 ＋ フランキンセンス 1滴',
+        messages:{
+          student:'がんばっているあなたへ——プレッシャーを感じるのは、それだけ真剣に向き合っている証。まず深呼吸してみてください。',
+          male:'仕事への責任感があるからこそ、ストレスも大きい。意識して「オフ」を作ることが最大のパフォーマンス改善策です。',
+          female:'繊細に感じるあなたは、感受性が豊かな証拠。香りのチカラで、心をそっとほどいてあげましょう。',
+          mama:'お母さんだって、心が疲れてもいい。まずは5分だけ自分のための時間を作ってみてください。',
+          kids:'ドキドキしたり、こわいな、ってきもちになることがあってもいいよ。このかおりをかいで、ゆっくりいきをしてみてね。',
+          senior:'心配事があるのは、それだけ真剣に生きている証です。香りの力を借りて、少しだけ心を軽くしましょう。',
+          other:'どんな立場でも、ストレスを感じるのは自然なこと。香りをきっかけに、心をほぐす時間をつくりましょう。',
+        }
+      },
+      sleep:{
+        icon:'✨',title:'安眠・深いやすらぎブレンド',
+        desc:'寝つきをよくし、深い眠りへ導くやさしいブレンドです。就寝30分前のバスタイムや枕元のアロマに。',
+        oils:['ラベンダー','カモミール（ローマン）','マジョラム','イランイラン'],
+        blend:'ラベンダー 3滴 ＋ カモミール 2滴 ＋ マジョラム 1滴',
+        messages:{
+          student:'眠れない夜は、がんばりすぎているサイン。「今日もよくやった」と自分に言ってから、香りと一緒に眠りましょう。',
+          male:'質の高い睡眠は最強のパフォーマンス改善策。香りで「仕事モード」をオフにして、体と脳を回復させましょう。',
+          female:'美肌も体調管理も、すべて「眠り」から。夜の香りのリチュアルで最高の回復時間を作りましょう。',
+          mama:'子どもが眠ったあとの少しの時間が、あなたの宝物時間。香りで心をほぐして、よい眠りへ。',
+          kids:'ねむれないよーってときは、このかおりをそっとかいでみてね。ゆっくりいきをして、めをとじてみて。',
+          senior:'深い眠りは体の一番の薬。香りをお供に、ゆったりとした夜のひとときをお楽しみください。',
+          other:'眠れない夜があるのは珍しくありません。香りで体に「休んでいい」と伝えてあげましょう。',
+        }
+      },
+      muscle:{
+        icon:'🌿',title:'筋肉ほぐし・疲労回復ブレンド',
+        desc:'肩こり・腰痛・運動後の筋肉疲労に。血行を促進しながら心地よい清涼感でこりをほぐします。',
+        oils:['ローズマリー','ペパーミント','ラベンダー','ユーカリ'],
+        blend:'ローズマリー 3滴 ＋ ラベンダー 2滴 ＋ ペパーミント 1滴',
+        messages:{
+          student:'部活や勉強で体を張っているあなた。体のケアも練習のうち。よく動いた体を香りでいたわってあげましょう。',
+          male:'体の疲れを放置すると、心まで疲れてしまいます。香りとマッサージで、体からリセットしましょう。',
+          female:'運動もおしゃれも全力なあなたへ。動いた体に香りのご褒美を。ボディケアが楽しくなるブレンドです。',
+          mama:'重い荷物、子どもの抱っこ、長時間の立ち仕事——体はよく頑張っています。香りでやさしくほぐしてあげましょう。',
+          kids:'いっぱいあそんで、からだがつかれたね！このかおりのおふろにはいると、からだがぽかぽかしてきもちいいよ。',
+          senior:'関節や筋肉は毎日働いてくれています。香りで労わってあげることで、体も心も楽になります。',
+          other:'体の疲れは心の疲れとつながっています。香りと一緒に、ゆっくり体をほぐす時間をつくりましょう。',
+        }
+      },
+      focus:{
+        icon:'🍃',title:'集中力アップ・クリアマインドブレンド',
+        desc:'頭をクリアにし、集中力と記憶力をサポートするシャープな香り。勉強・仕事・大切な場面の前に。',
+        oils:['ローズマリー','ペパーミント','レモン','ユーカリ'],
+        blend:'ローズマリー 3滴 ＋ ペパーミント 2滴 ＋ レモン 1滴',
+        messages:{
+          student:'集中できないのは、脳が疲れているサイン。香りでリセットして、また向き合いましょう。あなたならできる。',
+          male:'決断・交渉・分析——頭を使うほど消耗します。香りで脳にスイッチを入れ直しましょう。',
+          female:'やりたいことがたくさんあるあなたへ。香りで集中モードに入って、目標に向かって進みましょう。',
+          mama:'あれもこれもと頭がいっぱいになりがちなあなたへ。香りで「今ここ」に集中する時間を作りましょう。',
+          kids:'べんきょうにしゅうちゅうしたいとき、このかおりをかいでみてね。あたまがすっきりして、やるきがでてくるよ！',
+          senior:'記憶力や集中力は、刺激と習慣で保てます。香りを活用して、頭と心をいきいきと保ちましょう。',
+          other:'集中したいけどできない——そんなときは脳のリセットが必要です。香りがそのきっかけになります。',
+        }
+      },
+      relax:{
+        icon:'💆',title:'人間関係ほぐし・感情バランスブレンド',
+        desc:'対人ストレスや感情の揺れをやさしく安定させるブレンド。心がざわついたときに深呼吸と一緒に。',
+        oils:['ラベンダー','ゼラニウム','ベルガモット','フランキンセンス'],
+        blend:'ラベンダー 3滴 ＋ ゼラニウム 2滴 ＋ ベルガモット 1滴',
+        messages:{
+          student:'人間関係でしんどいのは、あなたが弱いからじゃない。繊細だからこそ傷つく。香りを頼りに、少し休んでいいよ。',
+          male:'人と関わる仕事だからこそ、心の消耗は激しい。香りで感情を整えて、自分を取り戻しましょう。',
+          female:'周りに気を使いすぎていませんか？香りと一緒に「自分の気持ち」に戻る時間を作りましょう。',
+          mama:'家族のために尽くすあなたへ。まず「自分」が満たされることが、周りへの余裕につながります。',
+          kids:'おともだちとけんかしたり、さびしいきもちになることってあるよね。このかおりをかいで、きもちをおちつけてみてね。',
+          senior:'人との関わりの中で感じるストレスも、年齢を重ねるほど丁寧に扱う価値があります。香りで心を整えましょう。',
+          other:'感情の波は誰にでもあります。香りをきっかけに、自分の気持ちと静かに向き合う時間をつくりましょう。',
+        }
+      },
+      refresh:{
+        icon:'🍊',title:'リフレッシュ・気分転換ブレンド',
+        desc:'気分が重いとき・やる気が出ないとき・モヤモヤするときに。柑橘と爽快な香りで心をリセット。',
+        oils:['オレンジ','ベルガモット','ローズマリー','ペパーミント'],
+        blend:'オレンジ 3滴 ＋ ベルガモット 2滴 ＋ ローズマリー 1滴',
+        messages:{
+          student:'やる気が出ない日があってもいい。そんな日こそ、香りでちょっとだけ気持ちを上げてみてください。',
+          male:'オフの時間こそ本当の自分を取り戻すチャンス。香りと一緒に、仕事と切り離した「自分時間」を楽しんでください。',
+          female:'いつも輝いているあなたへ、さらに気分を上げる香りのブースター。毎日のルーティンに取り入れてみてください。',
+          mama:'「ちょっと気分を変えたい」その直感は正しい。香りで10分だけ、自分のためだけの時間を作りましょう。',
+          kids:'なんだかげんきがでないな〜ってときに、このかおりをかいでみて！きもちがぱっとあかるくなるよ🍊',
+          senior:'毎日に小さな喜びと香りを取り入れることが、心の若さを保つ秘訣です。今日も楽しいことを見つけましょう。',
+          other:'気分転換は意識してつくるもの。香りをきっかけに、日常にちょっとした非日常を取り入れてみましょう。',
+        }
+      },
+      warm:{
+        icon:'🔥',title:'温め・血行促進ブレンド',
+        desc:'体の芯から温め、冷えやむくみをサポートするウォームブレンド。バスタイムに特におすすめです。',
+        oils:['ローズマリー','マジョラム','ジンジャー','オレンジ'],
+        blend:'ローズマリー 3滴 ＋ マジョラム 2滴 ＋ ジンジャー 1滴',
+        messages:{
+          student:'冷えは体だけじゃなく、気持ちまで重くします。温かいお風呂と香りで、体の内側からケアしましょう。',
+          male:'デスクワークや冷房での冷えは疲れの大敵。香りで体を温めて、回復力を高めましょう。',
+          female:'内側から温まることが、美肌・代謝アップ・元気の源。毎日のバスタイムを贅沢ケアタイムに。',
+          mama:'忙しくてシャワーで済ませがちなあなたへ。週に一度だけでも、香りのお風呂で体を芯から温めてください。',
+          kids:'手足がつめたいな〜ってときは、このかおりのあったかいおふろがきもちいいよ。ぽかぽかになろうね！',
+          senior:'血行と体温の維持は健康の基本。香りのお風呂でゆったり温まり、体の巡りをよくしましょう。',
+          other:'体の冷えは万病のもとと言われます。香りと入浴で、内側からじんわり温めていきましょう。',
+        }
+      },
+      female:{
+        icon:'🌸',title:'女性ホルモンバランス・ケアブレンド',
+        desc:'ホルモンバランスを整え、生理痛・PMS・更年期の不快感をやさしくサポートするブレンドです。',
+        oils:['クラリセージ','ゼラニウム','ラベンダー','カモミール'],
+        blend:'クラリセージ 3滴 ＋ ゼラニウム 2滴 ＋ ラベンダー 1滴',
+        messages:{
+          student:'生理のつらさは「仕方ない」じゃなくて、ちゃんとケアしていいもの。香りで体をやさしくいたわりましょう。',
+          male:'パートナーや大切な女性へのプレゼントとしても大変喜ばれるブレンドです。ぜひ贈ってみてください。',
+          female:'女性であることを丸ごと味方につけるブレンド。周期に合わせたセルフケアで、毎月を快適に過ごしましょう。',
+          mama:'家族のために動き続けるあなたも、自分の体の声を聞いてあげてください。ホルモンケアは最高の自己投資です。',
+          kids:'（このブレンドは大人の女性向けです。お母さんやおねえさんへのプレゼントにどうぞ🌸）',
+          senior:'更年期以降も、ホルモンバランスを整えることは体と心の健康に直結します。香りでやさしくケアを。',
+          other:'女性特有の体の揺らぎを、植物の力でやさしくサポートします。自分のサイクルを大切にしてあげましょう。',
+        }
+      },
+      skin_dry:{
+        icon:'🧴',title:'保湿・うるおい肌ケアブレンド',
+        desc:'乾燥・かさつきが気になる肌へ。植物の力で保湿と肌修復をサポートするやさしいブレンドです。',
+        oils:['ラベンダー','ゼラニウム','フランキンセンス','カモミール'],
+        blend:'ラベンダー 3滴 ＋ ゼラニウム 2滴 ＋ フランキンセンス 1滴',
+        messages:{
+          student:'スキンケアを始めるなら今が一番いい時期。肌を大切にする習慣が、大人になっても財産になります。',
+          male:'乾燥肌は清潔感や印象にも影響します。シンプルなケアを続けることが最大の投資です。',
+          female:'内側からのケアと外側からのケア、両方大事。香りを楽しみながら肌にうるおいを。',
+          mama:'後回しにしてきた肌のお手入れ、今日から少しずつ。香りのあるスキンケアで自分を大切にする時間に。',
+          kids:'おふろあがりに、このかおりのクリームをぬってみてね。お肌がしっとりきもちよくなるよ！',
+          senior:'年齢とともに乾燥しやすくなるお肌に、植物の潤いを。香りと一緒に丁寧なスキンケアを楽しみましょう。',
+          other:'乾燥は季節や生活習慣に関わらず起こります。天然精油のやさしい保湿力で、肌をいたわりましょう。',
+        }
+      },
+      skin_sensitive:{
+        icon:'💧',title:'敏感肌・鎮静ケアブレンド',
+        desc:'肌荒れ・かゆみ・赤みに。抗炎症・鎮静作用でやさしく肌を落ち着かせます。滴数は少なめに。',
+        oils:['ラベンダー','カモミール（ローマン or ジャーマン）','ゼラニウム'],
+        blend:'ラベンダー 2滴 ＋ カモミール 1滴 ＋ ゼラニウム 1滴（少なめに）',
+        messages:{
+          student:'敏感な肌は、体が何かを訴えているサインかも。ストレスや睡眠も肌に影響します。やさしくケアしてあげましょう。',
+          male:'肌荒れは体の内側のサイン。やさしい成分で鎮静させながら、生活リズムも見直してみましょう。',
+          female:'敏感肌だからこそ、本物の成分だけを選んで。天然精油はあなたの肌の最良の味方です。',
+          mama:'疲れやホルモンバランスの乱れが肌に出やすい時期。やさしい香りで、肌も心もケアしましょう。',
+          kids:'かゆいの、つらいね。このやさしいかおりが、お肌をおちつかせてくれるよ。（かならずうすめてつかってね）',
+          senior:'年齢とともに敏感になりがちなお肌に、刺激の少ない天然精油でやさしいケアを。少量から始めましょう。',
+          other:'敏感肌には刺激の少ない天然素材が一番。このブレンドで肌と体をやさしくいたわりましょう。',
+        }
+      },
+      immune:{
+        icon:'🌬️',title:'呼吸器サポート・免疫ケアブレンド',
+        desc:'鼻づまり・風邪のひきはじめ・呼吸を楽にしたいときに。クリアな空気感を作るブレンドです。',
+        oils:['ユーカリ','ペパーミント','ティーツリー','ラベンダー'],
+        blend:'ユーカリ 3滴 ＋ ペパーミント 2滴 ＋ ティーツリー 1滴',
+        messages:{
+          student:'体が弱っているときは、無理しないで。香りで体の自然治癒力をサポートしながら、しっかり休みましょう。',
+          male:'免疫力は日頃のケアで守れます。季節の変わり目にこのブレンドで、体を守る習慣をつくりましょう。',
+          female:'体が整っていれば、毎日がもっと快適に。香りで免疫ケアも日常のリチュアルに取り入れてみてください。',
+          mama:'子どもからもらいやすい季節の風邪。香りで空間を整え、家族みんなの免疫をサポートしましょう。',
+          kids:'はなみずがでたり、のどがいたいとき、このかおりをふわっとかいでみてね。すーっとして、こきゅうがらくになるよ。',
+          senior:'免疫力の維持は健康長寿の鍵。ユーカリやティーツリーの力で、季節の変わり目も元気に過ごしましょう。',
+          other:'呼吸を整えることは、心を整えることにもつながります。このブレンドで体の内側からケアしていきましょう。',
+        }
+      },
+    }
+  },
+
+  // ==================== ENGLISH ====================
+  en:{
+    title:'Essential Oil Finder',
+    subtitle:'Choose the option that best describes you.',
+    langBtn:'🌿 日本語',
+    yes:'Yes', no:'No',
+    restart:'Try Again', backBtn:'Change Profile',
+    qLabel:'Q', of:'/',
+    recLabel:'Recommended Oils', blendLabel:'Suggested Blend', msgLabel:'A Message for You',
+    personas:{
+      student:{emoji:'🎓',label:'Student',sub:'Balancing studies, clubs\n& friendships',badge:'🎓 Student Edition'},
+      male:   {emoji:'💼',label:'Working Man',sub:'Navigating work stress\n& relationships',badge:'💼 Working Man Edition'},
+      female: {emoji:'🌸',label:'Active Woman',sub:'Living life fully\n& on your own terms',badge:'🌸 Active Woman Edition'},
+      mama:   {emoji:'👩‍👧',label:'Working Mom',sub:'Giving 100% to\nwork and family',badge:'👩‍👧 Working Mom Edition'},
+      kids:   {emoji:'🌈',label:'Kids',sub:'For energetic little ones\n(parents welcome too!)',badge:'🌈 Kids Edition'},
+      senior: {emoji:'🍵',label:'Senior',sub:'Enjoying life richly\nat your own pace',badge:'🍵 Senior Edition'},
+      other:  {emoji:'🌿',label:'Other',sub:"If none of the above\nfit — this one's for you",badge:'🌿 Everyone\'s Quiz'},
+    },
+    questions:{
+      student:[
+        {q:'I feel pressure from tests, grades, or future exams',key:'stress'},
+        {q:'I have trouble sleeping or find it hard to get up',key:'sleep'},
+        {q:'My body is tired from club activities or PE',key:'muscle'},
+        {q:'I lose focus or feel mentally foggy during study',key:'focus'},
+        {q:'Relationships with seniors or classmates feel draining',key:'relax'},
+        {q:"I feel pressure from parents' or teachers' expectations",key:'relax'},
+        {q:'I sometimes feel unmotivated or want to do nothing',key:'refresh'},
+        {q:'I notice headaches or stiff shoulders',key:'muscle'},
+        {q:'My mind feels cluttered and I want a mental refresh',key:'refresh'},
+        {q:'I sometimes struggle to put my feelings into words',key:'stress'},
+      ],
+      male:[
+        {q:'Work pressure or targets leave me feeling stressed regularly',key:'stress'},
+        {q:'Dealing with clients or customers drains my energy',key:'stress'},
+        {q:'Office relationships (boss, team, peers) feel heavy at times',key:'relax'},
+        {q:'Long hours or overtime leave my body physically exhausted',key:'muscle'},
+        {q:'I struggle to switch off from work mode and sleep well',key:'sleep'},
+        {q:'I feel my focus or decision-making ability declining',key:'focus'},
+        {q:'Stiff shoulders, back pain, or headaches bother me',key:'muscle'},
+        {q:"I haven't had time to properly recharge or relax",key:'refresh'},
+        {q:'I notice mood swings or emotional ups and downs',key:'relax'},
+        {q:'My body tends to feel cold or fatigue lingers',key:'warm'},
+      ],
+      female:[
+        {q:'I notice skin dryness, dullness, or condition changes',key:'skin_dry'},
+        {q:'Stress or mental fatigue leaves my heart feeling heavy',key:'stress'},
+        {q:'I want to improve my sleep quality',key:'sleep'},
+        {q:'PMS, period cramps, or hormonal discomfort bothers me',key:'female'},
+        {q:'I tend to feel cold or notice puffiness / bloating',key:'warm'},
+        {q:'I want to lift my mood or feel refreshed through scent',key:'refresh'},
+        {q:'I want to care for my body after exercise or a long day',key:'muscle'},
+        {q:'I have sensitive skin or deal with breakouts',key:'skin_sensitive'},
+        {q:'I want to focus better on work, hobbies, or a goal',key:'focus'},
+        {q:'I want to enrich my self-care routine and me-time',key:'relax'},
+      ],
+      mama:[
+        {q:'Balancing work and parenting often leaves me drained',key:'stress'},
+        {q:'I wake often at night or feel my sleep quality has dropped',key:'sleep'},
+        {q:'Stiff shoulders, lower back pain, or body fatigue is ongoing',key:'muscle'},
+        {q:'I sometimes snap at my kids or family and feel guilty',key:'relax'},
+        {q:'Workplace dynamics or responsibilities stress me out',key:'stress'},
+        {q:'I feel I have no time to recharge or do anything for me',key:'refresh'},
+        {q:'Skincare has fallen to the bottom of my priority list',key:'skin_dry'},
+        {q:'I tend to feel cold or deal with water retention',key:'warm'},
+        {q:'I notice hormonal imbalance or irregular cycles',key:'female'},
+        {q:'I want to focus but my mind keeps jumping between tasks',key:'focus'},
+      ],
+      kids:[
+        {q:'I feel tired or my body feels heavy',key:'muscle'},
+        {q:'I have trouble falling asleep or waking up in the morning',key:'sleep'},
+        {q:'I sometimes get tummy aches or feel unwell',key:'stress'},
+        {q:'I sometimes feel sad or worried about friends or school',key:'relax'},
+        {q:'I have trouble focusing during school or homework',key:'focus'},
+        {q:'My hands or feet feel cold',key:'warm'},
+        {q:'I sometimes have a stuffy nose or runny nose',key:'immune'},
+        {q:'I have itchy skin, rashes, or allergies',key:'skin_sensitive'},
+        {q:"I feel down or can't find the energy to play",key:'refresh'},
+        {q:'I feel nervous or worried sometimes',key:'stress'},
+      ],
+      senior:[
+        {q:'I notice joint pain or body stiffness',key:'muscle'},
+        {q:'I wake during the night or feel my sleep is shallow',key:'sleep'},
+        {q:'I feel down or have days where my mood is low',key:'relax'},
+        {q:'I notice forgetfulness or reduced concentration',key:'focus'},
+        {q:'My body tends to feel cold or circulation feels poor',key:'warm'},
+        {q:'I notice puffiness or fluid retention',key:'warm'},
+        {q:'My skin feels dry, rough, or itchy',key:'skin_dry'},
+        {q:'I catch colds easily or feel my immunity has dropped',key:'immune'},
+        {q:'I carry stress or worries more often than I would like',key:'stress'},
+        {q:'I want to enrich daily life and find more joy',key:'refresh'},
+      ],
+      other:[
+        {q:'I often feel stressed or under pressure lately',key:'stress'},
+        {q:'I want to improve my sleep quality',key:'sleep'},
+        {q:'Body fatigue or muscle tension bothers me',key:'muscle'},
+        {q:"I can't sustain focus or my mind feels foggy",key:'focus'},
+        {q:'I tend to feel cold or notice bloating',key:'warm'},
+        {q:'I feel mentally heavy and want to refresh',key:'refresh'},
+        {q:'My skin feels dry or I have breakouts',key:'skin_dry'},
+        {q:'I have nasal congestion or respiratory discomfort',key:'immune'},
+        {q:'My emotions feel unstable or I have strong mood swings',key:'relax'},
+        {q:'I have female-specific concerns (cycle, hormones, etc.)',key:'female'},
+      ],
+    },
+    results:{
+      stress:{
+        icon:'🌙',title:'Stress Relief & Calm Blend',
+        desc:'A grounding blend to ease mental tension and support the nervous system. Use in the bath, a diffuser, or simply inhale deeply.',
+        oils:['Lavender','Bergamot','Frankincense','Sweet Orange'],
+        blend:'Lavender 3 drops + Bergamot 2 drops + Frankincense 1 drop',
+        messages:{
+          student:"Feeling pressure means you care deeply. That's a strength. Let this scent remind you to breathe — one step at a time is enough.",
+          male:"Responsibility is heavy. Give yourself permission to set it down for a moment. Scent is the fastest way to shift your nervous system.",
+          female:"Your sensitivity is a gift. This blend is here to hold you gently when the world feels like too much.",
+          mama:"You're allowed to feel tired. You're allowed to need support. Start with five minutes, just for you.",
+          kids:"It's okay to feel scared or worried sometimes. Take a deep breath with this scent — you've got this! 🌟",
+          senior:"Carrying worries shows how much you care. Let the scent help lighten the load, one breath at a time.",
+          other:"Stress is universal. Let this blend be your daily reminder to pause, breathe, and come back to yourself.",
+        }
+      },
+      sleep:{
+        icon:'✨',title:'Deep Sleep & Rest Blend',
+        desc:'A gentle blend to ease into sleep and support deep rest. Use 30 minutes before bed in the bath or near your pillow.',
+        oils:['Lavender','Roman Chamomile','Marjoram','Ylang Ylang'],
+        blend:'Lavender 3 drops + Chamomile 2 drops + Marjoram 1 drop',
+        messages:{
+          student:"A sleepless night is your body asking for help. Tell yourself: 'I did enough today.' Let the scent carry you to rest.",
+          male:"Sleep is the highest-ROI recovery tool you have. Use scent to signal your brain that work is truly over.",
+          female:"Everything regenerates during sleep — skin, mood, energy. Make your bedtime ritual sacred with this blend.",
+          mama:"The house is quiet. The kids are asleep. Now it's your turn. Let this scent wrap around you like a warm hug.",
+          kids:"Can't sleep? Try smelling this and taking slow, deep breaths. Close your eyes and imagine somewhere cozy... 🌙",
+          senior:"Deep sleep is nature's best medicine. Let this blend guide you to a long, peaceful, restorative rest.",
+          other:"Sleep is when healing happens. This blend is your nightly invitation to truly let go.",
+        }
+      },
+      muscle:{
+        icon:'🌿',title:'Muscle Relief & Recovery Blend',
+        desc:'Eases stiffness, soreness, and tension. Promotes circulation with a refreshing, cooling effect.',
+        oils:['Rosemary','Peppermint','Lavender','Eucalyptus'],
+        blend:'Rosemary 3 drops + Lavender 2 drops + Peppermint 1 drop',
+        messages:{
+          student:"Your body works hard for you. Give it some love back. Recovery is part of the training.",
+          male:"A body that's always tense can't perform at its best. Treat this blend as maintenance, not luxury.",
+          female:"You push hard and you deserve the recovery. Make body care as much a ritual as your workout.",
+          mama:"You carry so much — literally and figuratively. This blend is a small way to say thank you to your body.",
+          kids:"Played hard today? Great job! Now let's give your body a rest with this refreshing, tingly scent! 💪",
+          senior:"Your body deserves daily appreciation. Gentle care with this blend supports movement and comfort.",
+          other:"Body tension and mental tension are connected. Use this blend to release both at once.",
+        }
+      },
+      focus:{
+        icon:'🍃',title:'Focus & Mental Clarity Blend',
+        desc:'Sharpens attention, clears brain fog, and supports memory. Perfect before studying, meetings, or creative work.',
+        oils:['Rosemary','Peppermint','Lemon','Eucalyptus'],
+        blend:'Rosemary 3 drops + Peppermint 2 drops + Lemon 1 drop',
+        messages:{
+          student:"Can't focus? That's not laziness — your brain is tired. Reset with this scent, take a breath, then try again.",
+          male:"Sharp thinking is your edge. Protect it with intentional resets. This blend is your focus switch.",
+          female:"You have big goals. This blend helps you clear the noise and get into the zone — on your terms.",
+          mama:"With a thousand tabs open in your mind, focus can feel impossible. This scent helps you close a few.",
+          kids:"Need to study or do homework? Smell this — it wakes your brain right up! Ready, set, go! 🧠✨",
+          senior:"Mental sharpness is cultivated, not lost. This blend helps keep your mind bright and engaged.",
+          other:"When focus slips away, it's often a signal to reset. Let this scent bring you back to the present.",
+        }
+      },
+      relax:{
+        icon:'💆',title:'Emotional Balance & Harmony Blend',
+        desc:'Soothes interpersonal stress, emotional overwhelm, and mood swings. Breathe deeply when relationships feel heavy.',
+        oils:['Lavender','Geranium','Bergamot','Frankincense'],
+        blend:'Lavender 3 drops + Geranium 2 drops + Bergamot 1 drop',
+        messages:{
+          student:"Relationships are hard. Feeling hurt doesn't mean you're weak. Take a breath. You are not alone.",
+          male:"Carrying other people's expectations is exhausting. This blend is a reminder: you're allowed to just be yourself.",
+          female:"Are you giving more than you're receiving? Let this scent gently call you back to yourself.",
+          mama:"You give so much to everyone. This blend is just for you — no one else needs anything from you right now.",
+          kids:"Did something happen with a friend? It's okay to feel sad. Smell this and let your feelings calm down 💙",
+          senior:"The emotional weight of relationships matters at every age. Let this blend help you find your inner calm.",
+          other:"Emotions are information, not problems. This blend helps you meet them with steadiness and grace.",
+        }
+      },
+      refresh:{
+        icon:'🍊',title:'Mood Lift & Refresh Blend',
+        desc:'Clears a heavy mood, sparks motivation, and resets the spirit. Bright, citrusy, and uplifting.',
+        oils:['Sweet Orange','Bergamot','Rosemary','Peppermint'],
+        blend:'Orange 3 drops + Bergamot 2 drops + Rosemary 1 drop',
+        messages:{
+          student:"Low-energy days are normal. You don't have to feel amazing every day. But a little scent might just tip the balance.",
+          male:"The best reset isn't a vacation — it's a moment. Use this blend to draw a real line between work and life.",
+          female:"This is your permission slip to feel good, just because. No reason needed. Enjoy.",
+          mama:"Ten minutes. That's all. Scent, silence, and something warm to drink. You deserve that every single day.",
+          kids:"Feeling a bit blah? This bright, happy scent will cheer you right up! 🍊😄",
+          senior:"Joy is a daily practice. Let this cheerful blend remind you that every day holds something worth smiling about.",
+          other:"A mood shift is always possible. This bright blend is your invitation to see things from a lighter angle.",
+        }
+      },
+      warm:{
+        icon:'🔥',title:'Warmth & Circulation Blend',
+        desc:'Warms from the inside out, supports circulation, and eases puffiness. Wonderful in a bath.',
+        oils:['Rosemary','Marjoram','Ginger','Sweet Orange'],
+        blend:'Rosemary 3 drops + Marjoram 2 drops + Ginger 1 drop',
+        messages:{
+          student:"Cold hands and feet affect your focus more than you think. Warming up your body warms up your mind too.",
+          male:"Desk work and air conditioning drain the body's warmth. This blend restores what the day takes away.",
+          female:"Warmth from within is the foundation of beauty, energy, and mood. Make bath time a ritual, not a rush.",
+          mama:"Even one warm bath a week makes a difference. You deserve to be held by warmth.",
+          kids:"Cold hands and toes? This warming bath will make you feel toasty and cozy! 🔥🛁",
+          senior:"Warmth and circulation are the foundation of daily comfort and vitality. Let this blend support you.",
+          other:"A warm body is a relaxed body. Let this blend help you thaw from the inside out.",
+        }
+      },
+      female:{
+        icon:'🌸',title:'Hormonal Balance & Feminine Care Blend',
+        desc:'Gently supports hormonal balance, eases PMS, period discomfort, and menopausal symptoms.',
+        oils:['Clary Sage','Geranium','Lavender','Chamomile'],
+        blend:'Clary Sage 3 drops + Geranium 2 drops + Lavender 1 drop',
+        messages:{
+          student:"Period pain and PMS are real — and worth taking care of. You deserve comfort, not just getting through it.",
+          male:"This blend makes a thoughtful gift for someone you care about who may be dealing with these symptoms.",
+          female:"Working with your cycle, not against it, is a superpower. This blend supports you through every phase.",
+          mama:"Hormonal health is the foundation for everything else. Caring for this is one of the most powerful things you can do.",
+          kids:"(This blend is for grown-up women. It would make a wonderful gift for mom or a sister! 🌸)",
+          senior:"Hormonal care remains important beyond menopause. This blend gently supports balance and wellbeing.",
+          other:"Feminine health is worth prioritizing at every life stage. Let this blend support your natural rhythms.",
+        }
+      },
+      skin_dry:{
+        icon:'🧴',title:'Moisture & Skin Renewal Blend',
+        desc:'Nourishes dry, rough skin with plant-powered moisture and renewal. Gentle enough for daily use.',
+        oils:['Lavender','Geranium','Frankincense','Chamomile'],
+        blend:'Lavender 3 drops + Geranium 2 drops + Frankincense 1 drop',
+        messages:{
+          student:"Starting a skincare habit now is one of the best things you can do for future you.",
+          male:"Hydrated skin signals health and confidence. This isn't vanity — it's maintenance.",
+          female:"Your skin reflects how you're caring for yourself inside and out. This blend helps both.",
+          mama:"Skincare doesn't need to be a 10-step routine. Two minutes with this blend counts as self-care.",
+          kids:"After your bath, this gentle lotion smell will make your skin feel super soft! 🧴✨",
+          senior:"Skin becomes drier with age, but plant oils offer beautiful, natural nourishment. Enjoy this daily ritual.",
+          other:"Your skin works hard every day. A little plant-powered care goes a long, long way.",
+        }
+      },
+      skin_sensitive:{
+        icon:'💧',title:'Sensitive Skin Soothing Blend',
+        desc:'Calms redness, irritation, and breakouts. Use fewer drops than usual for gentle, reactive skin.',
+        oils:['Lavender','Roman / German Chamomile','Geranium'],
+        blend:'Lavender 2 drops + Chamomile 1 drop + Geranium 1 drop (use sparingly)',
+        messages:{
+          student:"Sensitive skin often reflects what's happening inside — stress, sleep, diet. This blend soothes both surface and source.",
+          male:"Breakouts and irritation often signal inner stress. Be gentle with your skin and yourself.",
+          female:"Sensitive skin needs the purest ingredients. Natural essential oils are your skin's most trusted allies.",
+          mama:"When everything feels irritated — skin, nerves, patience — start with gentle. This blend does that.",
+          kids:"Itchy or sore skin is no fun! This very gentle blend helps calm things down. (Always dilute well!) 💧",
+          senior:"Sensitive skin calls for the most natural care. This gentle blend soothes without overwhelm.",
+          other:"Sensitivity is your skin asking for kindness. Answer it with the most natural, gentle care available.",
+        }
+      },
+      immune:{
+        icon:'🌬️',title:'Respiratory Relief & Immune Support Blend',
+        desc:'Opens airways, eases nasal congestion, and freshens the air. Great at the first signs of a cold.',
+        oils:['Eucalyptus','Peppermint','Tea Tree','Lavender'],
+        blend:'Eucalyptus 3 drops + Peppermint 2 drops + Tea Tree 1 drop',
+        messages:{
+          student:"When your body is under the weather, rest is the most productive thing you can do. Let this scent support your recovery.",
+          male:"Immunity is built daily. Use this blend at the first sign of illness or season change to stay ahead of it.",
+          female:"A healthy body lets you live fully. Make immune support part of your seasonal self-care ritual.",
+          mama:"Kids bring home everything! This blend helps create a clean, fresh environment for the whole family.",
+          kids:"Stuffy nose? This cool, tingly scent will help you breathe easier! Take some slow, deep sniffs 🌬️",
+          senior:"Respiratory health and immunity are key to staying active and well. This blend is a powerful daily ally.",
+          other:"Clear breathing is the foundation of calm. This blend supports both your airways and your immune system.",
+        }
+      },
+    }
+  }
+};
+
+// ============================================================
+function t(){return D[lang.current];}
+
+function buildPersonaGrid(){
+  const grid=document.getElementById('personaGrid');
+  grid.innerHTML='';
+  PERSONAS.forEach(p=>{
+    const pd=t().personas[p];
+    const card=document.createElement('div');
+    card.className='persona-card';
+    card.setAttribute('data-p',p);
+    card.onclick=()=>selectPersona(p);
+    card.innerHTML=`<span class="persona-emoji">${pd.emoji}</span>
+      <div class="persona-label">${pd.label}</div>
+      <div class="persona-sub">${pd.sub.replace('\n','<br>')}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function toggleLang(){
+  lang.current=lang.current==='ja'?'en':'ja';
+  document.getElementById('langBtn').textContent=t().langBtn;
+  document.getElementById('mainTitle').textContent=t().title;
+  document.getElementById('mainSubtitle').textContent=t().subtitle;
+  document.getElementById('backBtn').textContent=t().backBtn;
+  document.getElementById('restartBtn').textContent=t().restart;
+  buildPersonaGrid();
+  if(document.getElementById('result').style.display==='block') showResult();
+  else if(currentPersona&&document.getElementById('quizArea').style.display!=='none') renderQuestion();
+}
+
+function selectPersona(p){
+  currentPersona=p; answers=[]; currentQ=0;
+  document.getElementById('personaSelect').style.display='none';
+  document.getElementById('result').style.display='none';
+  document.getElementById('quizArea').style.display='block';
+  renderQuestion();
+}
+
+function buildDots(){
+  const el=document.getElementById('dots');
+  const qs=t().questions[currentPersona];
+  el.innerHTML='';
+  qs.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i<currentQ?' done':i===currentQ?' active':'');
+    el.appendChild(d);
+  });
+}
+
+function renderQuestion(){
+  const qs=t().questions[currentPersona];
+  buildDots();
+  const pct=Math.round((currentQ/qs.length)*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressText').textContent=`${t().qLabel} ${currentQ+1} ${t().of} ${qs.length}`;
+  document.getElementById('progressPct').textContent=pct+'%';
+  document.getElementById('quiz').innerHTML=`
+    <div class="question-card">
+      <div class="q-number">${t().qLabel} ${currentQ+1}</div>
+      <div class="q-text">${qs[currentQ].q}</div>
+      <div class="btn-group">
+        <button class="btn-yes" onclick="answer(true)">${t().yes}</button>
+        <button class="btn-no" onclick="answer(false)">${t().no}</button>
+      </div>
+    </div>`;
+}
+
+function answer(yes){
+  const qs=t().questions[currentPersona];
+  const entry={key:qs[currentQ].key,v:yes?1:0};
+  if(currentQ<answers.length) answers[currentQ]=entry; else answers.push(entry);
+  currentQ++;
+  if(currentQ>=qs.length) showResult(); else renderQuestion();
+}
+
+function showResult(){
+  const qs=t().questions[currentPersona];
+  const scores={};
+  answers.slice(0,qs.length).forEach((a,i)=>{
+    const k=qs[i].key;
+    scores[k]=(scores[k]||0)+a.v;
+  });
+  let best=qs[0].key,bestVal=-1;
+  Object.keys(scores).forEach(k=>{if(scores[k]>bestVal){bestVal=scores[k];best=k;}});
+  if(bestVal===0) best='refresh';
+
+  const r=t().results[best];
+  const persona=t().personas[currentPersona];
+  const msg=r.messages[currentPersona];
+
+  document.getElementById('quizArea').style.display='none';
+  document.getElementById('result').style.display='block';
+  document.getElementById('resultBadge').textContent=persona.badge;
+  document.getElementById('resultIcon').textContent=r.icon;
+  document.getElementById('resultTitle').textContent=r.title;
+  document.getElementById('resultDesc').textContent=r.desc;
+
+  const oilTags=r.oils.map(o=>`<span class="oil-tag">🌿 ${o}</span>`).join('');
+  document.getElementById('oilsSection').innerHTML=`
+    <div class="oils-title">${t().recLabel}</div>
+    <div>${oilTags}</div>
+    <div class="blend-box">
+      <div class="blend-label">${t().blendLabel}</div>
+      ${r.blend}
+    </div>`;
+  document.getElementById('messageBox').innerHTML=`<div class="message-label">${t().msgLabel}</div>${msg}`;
+  document.getElementById('backBtn').textContent=t().backBtn;
+  document.getElementById('restartBtn').textContent=t().restart;
+}
+
+function restart(){
+  answers=[]; currentQ=0;
+  document.getElementById('result').style.display='none';
+  document.getElementById('quizArea').style.display='block';
+  renderQuestion();
+}
+
+function backToPersona(){
+  currentPersona=null; answers=[]; currentQ=0;
+  document.getElementById('result').style.display='none';
+  document.getElementById('quizArea').style.display='none';
+  document.getElementById('personaSelect').style.display='block';
+}
+
+window.onload=()=>buildPersonaGrid();
+</script>
+</body>
+</html>
